@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tìm số dư khi chia cho 77</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bảng đen lớp học, rõ ràng, từng bước, có chỗ cho học sinh tự thử
+   IDEA: số học "nhìn thấy được": x là một thanh, phần dư + 40 ghép đủ khối 7 và khối 11
+   PICTURE: hai thanh độ dài, bảng thử b, trục số gặp nhau tại 37
+   COLOUR and TYPE: nền xanh đêm, xanh dương (phần chia hết), cam (dư 7), hồng (dư 11), xanh lá (+40); Be Vietnam Pro + Noto Serif
+   LAYOUT: tiêu đề trên, hình/hoạt động trái, thẻ lời giải phải, điều hướng dưới */
+:root{--bg:#0b1220;--panel:#17233a;--card:#0e1628;--line:#2b3a55;--ink:#e8eef8;--mute:#9fb0c9;--sky:#38bdf8;--gold:#facc15;--org:#fb923c;--pink:#f472b6;--green:#10b981;--blue:#3b82f6;--red:#f87171}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+header{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:16px max(3vw,14px) 12px;border-bottom:1px solid var(--line)}
+.ttl{text-align:center}
+h1{margin:0;font-size:clamp(20px,2.6vw,32px);line-height:1.1;color:var(--sky);font-weight:800;text-wrap:balance}
+.author{margin:6px 0 0;color:var(--mute);font-style:italic;font-size:15px}
+.author.off{visibility:hidden}
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer;color:#fff;background:#334155}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.b-green{background:var(--green)}.b-green.on{background:#047857}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding:18px max(2vw,12px);max-width:1500px;margin:0 auto}
+.stage{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:380px}
+.stage .scene{display:none;width:100%}.stage .scene.on{display:block}
+.stage svg{width:100%;max-width:640px;height:auto;display:block;margin:0 auto}
+.cap{color:var(--mute);font-weight:700;text-align:center;margin:8px 0 0;min-height:1.5em}
+.side{display:flex;flex-direction:column;gap:14px;background:var(--panel);border-radius:14px;padding:16px}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px;flex:1;display:flex;flex-direction:column;justify-content:center}
+.tag{background:var(--green);color:#fff;font-weight:800;border-radius:8px;padding:8px 14px;font-size:15px}
+h2{margin:14px 0 10px;font-size:clamp(20px,2vw,28px);line-height:1.15;color:var(--sky)}
+.box{background:#070c18;border-left:5px solid var(--gold);border-radius:10px;padding:16px 18px;font-family:"Noto Serif",Georgia,serif;font-size:18px}
+.box p{margin:0 0 10px}.box p:last-child{margin:0}
+.box hr{border:0;border-top:1px dashed #3b4a66;margin:12px 0}
+.c{text-align:center}
+.big{font-size:clamp(22px,2.6vw,32px);color:var(--sky);text-align:center;font-weight:700}
+.y{color:var(--gold)}.o{color:var(--org)}.p{color:var(--pink)}.s{color:var(--sky)}.g{color:var(--green)}
+.ask{display:block;margin-top:10px;padding:10px 12px;border:1px dashed var(--gold);border-radius:8px;font-family:"Be Vietnam Pro",sans-serif;font-size:15px;color:var(--gold)}
+#replay{background:var(--org);margin-top:14px;align-self:flex-start;display:none}
+nav{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.count{text-align:center;color:var(--mute);font-weight:700}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:4px;flex-wrap:wrap}
+.dots i{width:8px;height:8px;border-radius:50%;background:#334155}.dots i.on{background:var(--green)}
+#next{background:#2563eb}#next.done{background:var(--green)}
+.note{color:var(--mute);font-size:13px;margin:0;text-align:center;min-height:1em}
+/* SVG */
+svg text{font-family:"Be Vietnam Pro",sans-serif}
+.t-in{font-size:20px;font-weight:800;fill:#fff}
+.t-lbl{font-size:18px;font-weight:700;fill:var(--mute)}
+.t-big{font-size:24px;font-weight:800;fill:#fff}
+.t-o{fill:var(--org)}.t-p{fill:var(--pink)}.t-g{fill:var(--green)}.t-y{fill:var(--gold)}
+.layer{transition:opacity .6s}
+.grow{transform-box:fill-box;transform-origin:left center;animation:grow 1.4s cubic-bezier(.6,0,.3,1) both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.pop{animation:pop .5s ease-out both}
+@keyframes pop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.drop{animation:drop 1.6s cubic-bezier(.6,0,.3,1) .4s both}
+@keyframes drop{from{transform:translateY(0)}to{transform:translateY(110px)}}
+/* Thử b */
+.tryb h3,.prac h3{margin:0 0 6px;color:var(--gold);font-size:20px;text-align:center}
+.tryb p,.prac p{margin:0 0 12px;color:var(--mute);text-align:center}
+.bbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
+.bbtns button{background:#1e3a8a;min-width:64px}
+.bbtns button.tried{background:#334155}.bbtns button.hit{background:var(--green)}
+table{border-collapse:collapse;margin:0 auto;font:600 18px "Noto Serif",Georgia,serif}
+td,th{border:1px solid var(--line);padding:8px 12px;text-align:center;min-width:52px}
+th{color:var(--sky);text-align:left}
+td.ok{background:#064e3b;color:#6ee7b7}td.no{color:var(--red)}
+.fb{margin-top:14px;text-align:center;font-weight:700;min-height:1.6em}
+/* Luyện tập */
+.prac .q{background:#070c18;border-radius:10px;padding:14px 16px;font-family:"Noto Serif",Georgia,serif;font-size:18px;margin-bottom:14px}
+.row{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:center;margin-bottom:10px}
+.row label{font-size:16px}
+input[type=number]{font:inherit;font-size:18px;width:100%;min-height:44px;border-radius:10px;border:2px solid var(--line);background:#070c18;color:var(--ink);padding:0 10px;text-align:center}
+input.right{border-color:var(--green)}input.wrong{border-color:var(--red)}
+.pbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.pbtns .chk{background:var(--green)}
+.hint{display:none;margin-top:12px;padding:12px;border-left:4px solid var(--org);background:#1a1206;border-radius:8px;font-size:15px}
+.hint.show{display:block}
+.over{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:20px}
+.over.show{display:flex}
+.over>div{background:var(--panel);border:2px solid var(--green);border-radius:16px;padding:28px;max-width:460px;text-align:center}
+.over h3{margin:0 0 8px;font-size:28px;color:var(--gold)}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}header{grid-template-columns:1fr}.tools{justify-content:center}}
+@media(max-width:520px){.row{grid-template-columns:1fr 90px}td,th{padding:6px 6px;min-width:36px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){.grow,.pop,.drop{animation-duration:.01s}.layer{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="ttl">
+    <h1>BÀI TOÁN TÌM SỐ DƯ KHI CHIA CHO 77</h1>
+    <p class="author" id="author"></p>
+  </div>
+  <div class="tools">
+    <button class="b-green" id="tts" aria-pressed="false">🔈 Bật Thuyết minh</button>
+    <button id="hideAuthor">Ẩn Tác giả</button>
+  </div>
+</header>
+
+<main>
+  <div class="stage">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+        <pattern id="ticks" width="12" height="10" patternUnits="userSpaceOnUse"><rect width="12" height="10" fill="#3b82f6"/><line x1="0" y1="0" x2="0" y2="10" stroke="#60a5fa" stroke-width="1"/></pattern>
+      </defs></svg>
+    <!-- Cảnh 1: hai thanh độ dài (1 đơn vị = 6px) -->
+    <svg class="scene" id="sc-bars" viewBox="0 0 600 340" role="img" aria-label="Hai thanh biểu diễn x khi chia cho 7 và cho 11">
+      <!-- Hàng chia cho 7 -->
+      <text class="t-lbl" x="60" y="58">Chia cho 7</text>
+      <rect x="60" y="70" width="188" height="56" rx="4" fill="url(#ticks)"/>
+      <text class="t-in" x="154" y="105" text-anchor="middle">x − 2 ⋮ 7</text>
+      <rect x="248" y="70" width="12" height="56" fill="#fb923c"/>
+      <text class="t-in t-o" x="254" y="58" text-anchor="middle">2</text>
+      <path d="M60,136 v8 h200 v-8" fill="none" stroke="#cbd5e1" stroke-width="2"/>
+      <text class="t-big" x="160" y="168" text-anchor="middle">x</text>
+      <!-- Hàng chia cho 11 -->
+      <text class="t-lbl" x="60" y="218">Chia cho 11</text>
+      <rect x="60" y="230" width="176" height="56" rx="4" fill="url(#ticks)"/>
+      <text class="t-in" x="148" y="265" text-anchor="middle">x − 4 ⋮ 11</text>
+      <rect x="236" y="230" width="24" height="56" fill="#f472b6"/>
+      <text class="t-in t-p" x="248" y="218" text-anchor="middle">4</text>
+      <path d="M60,296 v8 h200 v-8" fill="none" stroke="#cbd5e1" stroke-width="2"/>
+      <text class="t-big" x="160" y="328" text-anchor="middle">x</text>
+      <!-- Phần cộng thêm chưa biết -->
+      <g id="extQ" class="layer">
+        <rect x="262" y="70" width="238" height="56" fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="8 6"/>
+        <rect x="262" y="230" width="238" height="56" fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="8 6"/>
+        <text id="qTop" class="t-in t-y" x="381" y="105" text-anchor="middle">+ ?</text>
+        <text id="qBot" class="t-in t-y" x="381" y="265" text-anchor="middle">+ ?</text>
+      </g>
+      <g id="extAB" class="layer">
+        <text class="t-in t-y" x="381" y="168" text-anchor="middle">+ (7a − 2)</text>
+        <text class="t-in t-y" x="381" y="328" text-anchor="middle">+ (11b − 4)</text>
+        <text class="t-big t-y" x="560" y="205" text-anchor="middle">=</text>
+      </g>
+      <!-- Phần cộng thêm 40 -->
+      <g id="ext40" class="layer">
+        <rect id="e1" x="260" y="70" width="240" height="56" fill="#10b981"/>
+        <rect id="e2" x="260" y="230" width="240" height="56" fill="#10b981"/>
+        <text id="t40a" class="t-in layer" x="380" y="105" text-anchor="middle">+ 40</text>
+        <text id="t40b" class="t-in layer" x="380" y="265" text-anchor="middle">+ 40</text>
+      </g>
+      <!-- 2 + 40 = 6 khối 7 -->
+      <g id="blk7" class="layer"></g>
+      <!-- 4 + 40 = 4 khối 11 -->
+      <g id="blk11" class="layer"></g>
+    </svg>
+
+    <!-- Cảnh 2: thử b -->
+    <div class="scene tryb" id="sc-tryb">
+      <h3>Em hãy thử từng giá trị của b</h3>
+      <p>Tìm b để 4b − 2 chia hết cho 7</p>
+      <div class="bbtns" id="bbtns"></div>
+      <table aria-label="Bảng thử giá trị b">
+        <tr id="rowB"><th>b</th></tr>
+        <tr id="rowV"><th>4b − 2</th></tr>
+        <tr id="rowK"><th>⋮ 7 ?</th></tr>
+      </table>
+      <div class="fb" id="bfb" aria-live="polite"></div>
+    </div>
+
+    <!-- Cảnh 3: bớt đi 77 -->
+    <svg class="scene" id="sc-cut" viewBox="0 0 600 340" role="img" aria-label="Thanh x + 40 bớt đi 77">
+      <path d="M40,90 v-8 h520 v8" fill="none" stroke="#cbd5e1" stroke-width="2"/>
+      <text class="t-big" x="300" y="68" text-anchor="middle">x + 40 ⋮ 77</text>
+      <rect x="40" y="100" width="260" height="60" rx="4" fill="url(#ticks)"/>
+      <text class="t-in" x="170" y="137" text-anchor="middle">x − 37</text>
+      <g id="piece77"><rect x="300" y="100" width="260" height="60" fill="#10b981"/><text class="t-in" x="430" y="137" text-anchor="middle">77</text></g>
+      <g id="minus77" class="layer"><text class="t-big t-g" x="430" y="300" text-anchor="middle">− 77</text></g>
+      <g id="cutRes" class="layer">
+        <path d="M40,170 v8 h260 v-8" fill="none" stroke="#facc15" stroke-width="2"/>
+        <text class="t-in t-y" x="170" y="204" text-anchor="middle">x − 37 ⋮ 77</text>
+      </g>
+    </svg>
+
+    <!-- Cảnh 4: trục số kiểm tra -->
+    <svg class="scene" id="sc-nl" viewBox="0 0 600 300" role="img" aria-label="Trục số: các số chia 7 dư 2 và chia 11 dư 4 gặp nhau tại 37"></svg>
+
+    <!-- Cảnh 5: luyện tập -->
+    <div class="scene prac" id="sc-prac">
+      <h3>Luyện tập</h3>
+      <div class="q">Cho số nguyên dương <b>y</b> chia cho <b>5</b> dư <b class="o">3</b>, chia cho <b>8</b> dư <b class="p">6</b>. Tìm số dư khi chia <b>y</b> cho <b>40</b>.</div>
+      <div class="row"><label for="p1">① Cần cộng thêm vào y số nhỏ nhất nào để được bội chung của 5 và 8?</label><input type="number" id="p1" inputmode="numeric"></div>
+      <div class="row"><label for="p2">② Số dư khi chia y cho 40 là bao nhiêu?</label><input type="number" id="p2" inputmode="numeric"></div>
+      <div class="pbtns"><button class="chk" id="pchk">Kiểm tra</button><button id="phint">Gợi ý</button></div>
+      <div class="fb" id="pfb" aria-live="polite"></div>
+      <div class="hint" id="hintBox">Gợi ý: y + ? chia hết cho 5 khi ? = 2, 7, 12, … và chia hết cho 8 khi ? = 2, 10, 18, … Số nào xuất hiện ở cả hai dãy?</div>
+    </div>
+
+    <p class="cap" id="cap"></p>
+  </div>
+
+  <section class="side">
+    <div class="card" aria-live="polite">
+      <div class="tag" id="tag"></div>
+      <h2 id="head"></h2>
+      <div class="box" id="body"></div>
+      <button id="replay">↻ Xem lại chuyển động</button>
+    </div>
+    <p class="note" id="note"></p>
+    <nav>
+      <button id="prev">◀ Trước</button>
+      <div><div class="count" id="count"></div><div class="dots" id="dots"></div></div>
+      <button id="next">Tiếp theo ▶</button>
+    </nav>
+  </section>
+</main>
+
+<div class="over" id="over" role="dialog" aria-modal="true" aria-labelledby="ovT">
+  <div>
+    <h3 id="ovT">Hoàn thành ✓</h3>
+    <p id="ovMsg"></p>
+    <button class="b-green" id="again">Xem lại từ đầu</button>
+  </div>
+</div>
+
+<script>
+{
+const TAC_GIA = "Tác giả: Giáo viên Toán – Học liệu số tương tác";
+
+/* scene: cảnh bên trái; show: các lớp hiện; anim: hiệu ứng chạy khi vào slide */
+const S = [
+ {h:"Đề bài", scene:"bars", show:[], cap:"x chia 7 dư 2, chia 11 dư 4",
+  b:`<p>Cho <b>x</b> là số nguyên dương. Biết x chia cho <b>7</b> dư <b class="o">2</b>, chia cho <b>11</b> dư <b class="p">4</b>.</p><hr><p class="c y"><b>Tìm số dư khi chia x cho 77.</b></p><span class="ask">Hình bên: mỗi thanh là số x. Phần xanh chia hết, phần màu là số dư.</span>`,
+  t:"Đề bài. Cho x là số nguyên dương. Biết x chia cho 7 dư 2, chia cho 11 dư 4. Tìm số dư khi chia x cho 77. Ở hình bên, mỗi thanh biểu diễn số x: phần xanh chia hết, phần màu là số dư."},
+ {h:"Phân tích: cần cộng thêm bao nhiêu?", scene:"bars", show:["extQ"], cap:"Cộng cùng một số vào cả hai thanh",
+  b:`<p>Vì <b>77 = 7 · 11</b>, ta tìm một số để khi <b>cộng vào x</b> thì được một <b class="y">bội chung của 7 và 11</b>.</p><hr><p class="c">x + <span class="y">?</span> &nbsp;⋮ 7 &nbsp; và &nbsp; x + <span class="y">?</span> ⋮ 11</p><span class="ask">Em thử đoán: cần cộng thêm vào x bao nhiêu?</span>`,
+  t:"Phân tích. Vì 77 bằng 7 nhân 11, ta tìm một số để khi cộng vào x thì được một bội chung của 7 và 11. Vậy cần cộng vào x bao nhiêu? Em hãy thử đoán trước."},
+ {h:"Đặt điều kiện", scene:"bars", show:["extQ","extAB"], cap:"Hai phần cộng thêm phải bằng nhau",
+  b:`<p>x − 2 ⋮ 7 &nbsp;⇒&nbsp; <span class="o">x − 2 + 7a ⋮ 7</span></p><p>x − 4 ⋮ 11 &nbsp;⇒&nbsp; <span class="p">x − 4 + 11b ⋮ 11</span></p><hr><p>Để hai biểu thức này <b>bằng nhau</b>, cần chọn số nguyên a, b sao cho</p><p class="big">7a − 2 = 11b − 4</p>`,
+  t:"Đặt điều kiện. Vì x trừ 2 chia hết cho 7 nên x trừ 2 cộng 7a vẫn chia hết cho 7. Tương tự x trừ 4 cộng 11b vẫn chia hết cho 11. Để hai biểu thức bằng nhau, ta cần chọn hai số nguyên a, b sao cho 7a trừ 2 bằng 11b trừ 4."},
+ {h:"Biến đổi & thử giá trị", scene:"tryb", cap:"Bấm vào các giá trị của b",
+  b:`<p>7a = 11b − 2 &nbsp;&nbsp;(1)</p><p>&nbsp;&nbsp;&nbsp;&nbsp;= 7b + (4b − 2)</p><hr><p>Vì 7a và 7b đều chia hết cho 7 nên <b class="y">4b − 2 phải chia hết cho 7</b>.</p><span class="ask">Hãy bấm thử b = 0, 1, 2, … ở bảng bên để tìm b.</span>`,
+  t:"Biến đổi. 7a bằng 11b trừ 2, bằng 7b cộng 4b trừ 2. Vì 7a và 7b đều chia hết cho 7 nên 4b trừ 2 cũng phải chia hết cho 7. Em hãy bấm thử lần lượt các giá trị của b ở bảng bên."},
+ {h:"Số cần cộng là 40", scene:"bars", show:["ext40"], anim:"grow", cap:"Cộng thêm 40 vào cả hai thanh",
+  b:`<p>Với <b>b = 4</b>: 4b − 2 = 14 ⋮ 7.</p><p>Thay vào (1): 7a = 11 · 4 − 2 = 42 ⇒ <b>a = 6</b>.</p><hr><p class="c">7 · 6 − 2 = <b class="g">40</b> &nbsp;và&nbsp; 11 · 4 − 4 = <b class="g">40</b></p><p class="big">Cần cộng thêm <span class="g">40</span></p>`,
+  t:"Với b bằng 4 thì 4b trừ 2 bằng 14, chia hết cho 7. Thay vào, 7a bằng 42 nên a bằng 6. Khi đó 7 nhân 6 trừ 2 bằng 40, và 11 nhân 4 trừ 4 cũng bằng 40. Vậy số cần cộng vào x là 40."},
+ {h:"x + 40 chia hết cho 7", scene:"bars", show:["ext40","blk7"], anim:"blk7", cap:"Phần dư 2 cùng 40 ghép thành 6 khối 7",
+  b:`<p>Vì x chia cho 7 dư 2 nên <b>x − 2 ⋮ 7</b>.</p><hr><p class="c">x + 40 = (x − 2) + <span class="o">2</span> + <span class="g">40</span> = (x − 2) + 42</p><p class="c">42 = 6 · 7 &nbsp;⇒&nbsp; <b class="y">x + 40 ⋮ 7</b></p>`,
+  t:"Vì x chia cho 7 dư 2 nên x trừ 2 chia hết cho 7. Do đó x cộng 40 bằng x trừ 2 cộng 42. Phần dư 2 cùng với 40 ghép thành 42, đúng bằng 6 khối 7. Vậy x cộng 40 chia hết cho 7."},
+ {h:"x + 40 chia hết cho 11", scene:"bars", show:["ext40","blk7","blk11"], anim:"blk11", cap:"Phần dư 4 cùng 40 ghép thành 4 khối 11",
+  b:`<p>Vì x chia cho 11 dư 4 nên <b>x − 4 ⋮ 11</b>.</p><hr><p class="c">x + 40 = (x − 4) + <span class="p">4</span> + <span class="g">40</span> = (x − 4) + 44</p><p class="c">44 = 4 · 11 &nbsp;⇒&nbsp; <b class="y">x + 40 ⋮ 11</b></p>`,
+  t:"Vì x chia cho 11 dư 4 nên x trừ 4 chia hết cho 11. Do đó x cộng 40 bằng x trừ 4 cộng 44. Phần dư 4 cùng với 40 ghép thành 44, đúng bằng 4 khối 11. Vậy x cộng 40 chia hết cho 11."},
+ {h:"Bội chung và bớt đi 77", scene:"cut", show:["minus77","cutRes"], anim:"drop", cap:"x + 40 bớt đi 77 còn x − 37",
+  b:`<p>x + 40 ∈ BC(7, 11), mà <b>BCNN(7, 11) = 77</b> ⇒ <b class="y">x + 40 ⋮ 77</b>.</p><hr><p class="c">(x + 40) − 77 = <b>x − 37</b> ⋮ 77</p><p class="c">Mà 0 ≤ 37 &lt; 77</p>`,
+  t:"Suy ra x cộng 40 là bội chung của 7 và 11. Vì bội chung nhỏ nhất của 7 và 11 là 77 nên x cộng 40 chia hết cho 77. Bớt đi 77, ta được x trừ 37 cũng chia hết cho 77. Mà 37 lớn hơn hoặc bằng 0 và nhỏ hơn 77."},
+ {h:"Kết luận & kiểm tra", scene:"nl", anim:"nl", cap:"Hai dãy số gặp nhau tại 37",
+  b:`<p class="big">Số dư khi chia x cho 77 là <span class="y">37</span></p><hr><p>Kiểm tra với x = 37:</p><p class="c">37 = 7 · 5 + <span class="o">2</span> &nbsp; ✓</p><p class="c">37 = 11 · 3 + <span class="p">4</span> &nbsp; ✓</p><p class="c">Các số thoả mãn: 37, 114, 191, … (cách nhau 77)</p>`,
+  t:"Kết luận. Số dư khi chia x cho 77 là 37. Kiểm tra: 37 bằng 7 nhân 5 cộng 2, và 37 bằng 11 nhân 3 cộng 4. Trên trục số, dãy các số chia 7 dư 2 và dãy các số chia 11 dư 4 gặp nhau đúng tại 37."},
+ {h:"Luyện tập", scene:"prac", cap:"",
+  b:`<p>Áp dụng cách làm vừa học:</p><p>① Tìm số cần <b>cộng thêm</b> để được bội chung.</p><p>② Dùng BCNN, rồi <b>bớt đi</b> BCNN để ra số dư.</p><hr><p class="c">Nhập đáp án ở bên trái rồi bấm <b class="g">Kiểm tra</b>.</p>`,
+  t:"Luyện tập. Cho số y chia 5 dư 3, chia 8 dư 6. Em hãy tìm số cần cộng thêm vào y để được bội chung của 5 và 8, rồi tìm số dư khi chia y cho 40. Nhập đáp án rồi bấm kiểm tra."}
+];
+
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+let i = 0, ttsOn = false, score = null;
+$("author").textContent = TAC_GIA;
+$("dots").innerHTML = S.map(() => "<i></i>").join("");
+
+/* Khối 7 và khối 11 (1 đơn vị = 6px) */
+function blocks(g, x0, y, w, n, label, ly){
+  let s = "";
+  for (let k = 0; k < n; k++)
+    s += `<rect class="pop" style="animation-delay:${k * .25}s" x="${x0 + k * w}" y="${y}" width="${w}" height="56" fill="none" stroke="#fff" stroke-width="3"/>`;
+  s += `<text class="t-in t-y pop" style="animation-delay:${n * .25}s" x="${x0 + n * w / 2}" y="${ly}" text-anchor="middle">${label}</text>`;
+  $(g).innerHTML = s;
+}
+const mk7 = () => blocks("blk7", 248, 70, 42, 6, "2 + 40 = 42 = 6 × 7", 168);
+const mk11 = () => blocks("blk11", 236, 230, 66, 4, "4 + 40 = 44 = 4 × 11", 328);
+mk7(); mk11();
+
+/* Trục số 0 … 80 */
+function drawNL(){
+  const X = n => 40 + n * 6.5;
+  let s = `<line x1="30" y1="150" x2="570" y2="150" stroke="#cbd5e1" stroke-width="2"/>`;
+  for (let n = 0; n <= 80; n += 10)
+    s += `<line x1="${X(n)}" y1="144" x2="${X(n)}" y2="156" stroke="#cbd5e1" stroke-width="2"/><text class="t-lbl" x="${X(n)}" y="${n === 40 ? 0 : 178}" text-anchor="middle">${n === 40 ? "" : n}</text>`;
+  s += `<text class="t-lbl t-o" x="30" y="40">Chia 7 dư 2</text><text class="t-lbl t-p" x="30" y="276">Chia 11 dư 4</text>`;
+  let d = 0;
+  for (let n = 2; n <= 80; n += 7, d++)
+    s += `<g class="pop" style="animation-delay:${d * .15}s"><circle cx="${X(n)}" cy="110" r="${n === 37 ? 9 : 7}" fill="#fb923c"/><text class="t-lbl t-o" x="${X(n)}" y="${d % 2 ? 72 : 90}" text-anchor="middle">${n}</text></g>`;
+  let e = 0;
+  for (let n = 4; n <= 80; n += 11, e++)
+    s += `<g class="pop" style="animation-delay:${(d + e) * .15}s"><circle cx="${X(n)}" cy="190" r="${n === 37 ? 9 : 7}" fill="#f472b6"/><text class="t-lbl t-p" x="${X(n)}" y="228" text-anchor="middle">${n}</text></g>`;
+  s += `<g class="pop" style="animation-delay:${(d + e + 1) * .15}s"><line x1="${X(37)}" y1="98" x2="${X(37)}" y2="202" stroke="#facc15" stroke-width="3" stroke-dasharray="6 5"/><circle cx="${X(37)}" cy="150" r="13" fill="none" stroke="#facc15" stroke-width="4"/><text class="t-big t-y" x="${X(37) + 22}" y="142">37</text></g>`;
+  $("sc-nl").innerHTML = s;
+}
+drawNL();
+
+/* Bảng thử b */
+const tried = new Set(); let foundB = false;
+$("bbtns").innerHTML = [0,1,2,3,4,5,6].map(b => `<button data-b="${b}" aria-label="Thử b bằng ${b}">b = ${b}</button>`).join("");
+$("rowB").innerHTML += [0,1,2,3,4,5,6].map(b => `<td>${b}</td>`).join("");
+$("rowV").innerHTML += [0,1,2,3,4,5,6].map(b => `<td id="v${b}">?</td>`).join("");
+$("rowK").innerHTML += [0,1,2,3,4,5,6].map(b => `<td id="k${b}"></td>`).join("");
+$("bbtns").addEventListener("click", e => {
+  const btn = e.target.closest("button"); if (!btn) return;
+  const b = +btn.dataset.b, v = 4 * b - 2, ok = ((v % 7) + 7) % 7 === 0;
+  tried.add(b);
+  $("v" + b).textContent = v;
+  $("k" + b).textContent = ok ? "✓" : "✗";
+  $("k" + b).className = $("v" + b).className = ok ? "ok" : "no";
+  btn.classList.add(ok ? "hit" : "tried");
+  if (ok && !foundB){ foundB = true; $("bfb").innerHTML = `<span class="g">Đúng rồi! b = 4 cho 4b − 2 = 14 chia hết cho 7. Bấm “Tiếp theo”.</span>`; }
+  else if (!ok && !foundB) $("bfb").innerHTML = `<span style="color:var(--red)">${v} không chia hết cho 7 – thử tiếp nhé!</span>`;
+  else if (!ok) $("bfb").innerHTML = `<span class="g">Đã tìm được b = 4.</span> (b = ${b} cho ${v}, không chia hết cho 7)`;
+});
+
+/* Luyện tập */
+$("pchk").onclick = () => {
+  const a = $("p1"), r = $("p2");
+  const ok1 = +a.value === 2 && a.value !== "", ok2 = +r.value === 38 && r.value !== "";
+  a.className = a.value === "" ? "" : ok1 ? "right" : "wrong";
+  r.className = r.value === "" ? "" : ok2 ? "right" : "wrong";
+  score = (ok1 ? 50 : 0) + (ok2 ? 50 : 0);
+  $("pfb").innerHTML = ok1 && ok2
+    ? `<span class="g">Xuất sắc! y + 2 ⋮ 5 và ⋮ 8 ⇒ y + 2 ⋮ 40 ⇒ y − 38 ⋮ 40. Số dư là 38.</span>`
+    : `<span style="color:var(--red)">${ok1 ? "Câu ① đúng. " : "Câu ① chưa đúng. "}${ok2 ? "Câu ② đúng." : "Câu ② chưa đúng."} Thử lại hoặc xem gợi ý.</span>`;
+  reportScore();
+};
+$("phint").onclick = () => $("hintBox").classList.toggle("show");
+
+function show(id, on){ const el = $(id); if (el) el.style.opacity = on ? 1 : 0; }
+function runAnim(){
+  const a = S[i].anim;
+  if (a === "grow") ["e1","e2"].forEach(id => { const el = $(id); el.classList.remove("grow"); el.getBoundingClientRect(); el.classList.add("grow"); });
+  if (a === "blk7") mk7();
+  if (a === "blk11") mk11();
+  if (a === "drop"){ const p = $("piece77"); p.classList.remove("drop"); p.getBoundingClientRect(); p.classList.add("drop");
+    ["minus77","cutRes"].forEach(id => { $(id).style.transition = "none"; show(id, 0); $(id).getBoundingClientRect(); $(id).style.transition = "opacity .6s 1.8s"; show(id, 1); }); }
+  if (a === "nl") drawNL();
+}
+
+function render(){
+  const s = S[i], set = new Set(s.show || []);
+  $("tag").textContent = "SLIDE " + (i + 1);
+  $("head").textContent = s.h;
+  $("body").innerHTML = s.b;
+  $("cap").textContent = s.cap || "";
+  $("count").textContent = `Slide ${i + 1} / ${S.length}`;
+  [...$("dots").children].forEach((d, k) => d.classList.toggle("on", k <= i));
+  $("prev").disabled = i === 0;
+  const last = i === S.length - 1;
+  $("next").textContent = last ? "Hoàn thành ✓" : "Tiếp theo ▶";
+  $("next").classList.toggle("done", last);
+  document.querySelectorAll(".scene").forEach(el => el.classList.toggle("on", el.id === "sc-" + s.scene));
+  ["extQ","extAB","ext40","blk7","blk11"].forEach(id => show(id, set.has(id)));
+  show("t40a", !set.has("blk7")); show("t40b", !set.has("blk11"));
+  ["e1","e2"].forEach(id => $(id).classList.remove("grow"));
+  $("piece77").classList.remove("drop");
+  if (s.scene === "cut") ["minus77","cutRes"].forEach(id => { $(id).style.transition = "none"; show(id, 0); });
+  $("replay").style.display = s.anim ? "inline-block" : "none";
+  runAnim();
+  playVoiceover();
+}
+function go(d){
+  if (d > 0 && i === S.length - 1){ finish(); return; }
+  i = Math.max(0, Math.min(S.length - 1, i + d)); render();
+}
+
+/* Thuyết minh tiếng Việt */
+function playVoiceover(){
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  if (!ttsOn) return;
+  const u = new SpeechSynthesisUtterance(S[i].t);
+  u.lang = "vi-VN"; u.rate = 0.95;
+  const v = speechSynthesis.getVoices().find(v => /^vi/i.test(v.lang));
+  if (v) u.voice = v;
+  $("note").textContent = v ? "" : "Máy chưa có giọng đọc tiếng Việt – thuyết minh có thể đọc bằng giọng khác.";
+  speechSynthesis.speak(u);
+}
+
+/* SCORM 1.2: báo trạng thái và điểm luyện tập cho Ôn Luyện */
+function findAPI(w){ let n = 0; while (w && n++ < 10){ try { if (w.API) return w.API; } catch(e){} if (w.parent === w) break; w = w.parent; } return null; }
+const API = findAPI(window) || (window.opener ? findAPI(window.opener) : null);
+try { if (API){ API.LMSInitialize(""); API.LMSSetValue("cmi.core.lesson_status", "incomplete"); API.LMSCommit(""); } } catch(e){}
+function reportScore(){
+  try { if (API && score !== null){ API.LMSSetValue("cmi.core.score.min", "0"); API.LMSSetValue("cmi.core.score.max", "100"); API.LMSSetValue("cmi.core.score.raw", String(score)); API.LMSCommit(""); } } catch(e){}
+}
+function finish(){
+  try { if (API){ reportScore(); API.LMSSetValue("cmi.core.lesson_status", "completed"); API.LMSCommit(""); } } catch(e){}
+  $("ovMsg").innerHTML = `Số dư khi chia x cho 77 là <b style="color:var(--gold)">37</b>. Bí quyết: tìm số cộng thêm để được bội chung, rồi bớt đi BCNN.` +
+    (score === null ? "<br><br>Em chưa làm bài luyện tập – hãy thử nhé!" : `<br><br>Điểm luyện tập: <b style="color:var(--gold)">${score}/100</b>`);
+  $("over").classList.add("show"); $("again").focus();
+}
+addEventListener("beforeunload", () => { try { if (API) API.LMSFinish(""); } catch(e){} });
+
+$("prev").onclick = () => go(-1);
+$("next").onclick = () => go(1);
+$("replay").onclick = runAnim;
+$("again").onclick = () => { $("over").classList.remove("show"); i = 0; render(); };
+$("hideAuthor").onclick = e => { const off = $("author").classList.toggle("off"); e.target.textContent = off ? "Hiện Tác giả" : "Ẩn Tác giả"; };
+$("tts").onclick = e => {
+  if (!("speechSynthesis" in window)) { $("note").textContent = "Trình duyệt này không hỗ trợ thuyết minh."; return; }
+  ttsOn = !ttsOn;
+  e.target.classList.toggle("on", ttsOn); e.target.setAttribute("aria-pressed", ttsOn);
+  e.target.textContent = ttsOn ? "🔊 Tắt Thuyết minh" : "🔈 Bật Thuyết minh";
+  if (!ttsOn) $("note").textContent = "";
+  playVoiceover();
+};
+addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.key === "ArrowRight") go(1);
+  if (e.key === "ArrowLeft") go(-1);
+  if (e.key === "Escape") $("over").classList.remove("show");
+});
+render();
+}
+</script>
+</body>
+</html>
